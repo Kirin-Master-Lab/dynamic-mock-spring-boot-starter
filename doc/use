@@ -1,0 +1,20 @@
+
+
+使用处注入的始终是真实实现类的（代理）对象，只有在方法被调用的那一刻，切面才会根据 Nacos 的实时配置，决定是老老实实执行，还是“狸猫换太子”去调用 Mock 类
+
+
+引入坐标
+
+<dependency>
+    <groupId>com.gear.infra</groupId>
+    <artifactId>dynamic-mock-spring-boot-starter</artifactId>
+    <version>版本号</version>
+</dependency>
+
+
+在业务工程中直接使用即可：
+
+@Primary
+@Service
+@DynamicMock(configKey = "nacos配置key", mockClass = 业务的mockServiceImpl.class)
+public class 业务的有效serviceImpl implements 业务Service { ... }
