@@ -11,8 +11,9 @@ import java.lang.annotation.*;
 public @interface DynamicMock {
 
     /**
-     * 配置中心(如 Nacos) 中的配置开关 Key
-     * 例如: "student.service.enable"
+     * 配置中心(如 Nacos) 中的 Mock 开关 Key。
+     * 配置值为 true 时路由至 Mock 实现，为 false 时执行真实实现。
+     * 例如: "student.service.mock-enabled"
      */
     String configKey();
 

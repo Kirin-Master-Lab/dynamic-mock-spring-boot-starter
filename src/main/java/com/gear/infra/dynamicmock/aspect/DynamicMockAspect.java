@@ -31,10 +31,12 @@ public class DynamicMockAspect {
     @Around("@within(dynamicMock)")
     public Object aroundAdvice(ProceedingJoinPoint joinPoint, DynamicMock dynamicMock) throws Throwable {
         String configKey = dynamicMock.configKey();
-        boolean isRealEnable = environment.getProperty(configKey, Boolean.class, dynamicMock.defaultReal());
+        // configKey 表示 Mock 开关：true 路由至 Mock，false 路由至真实实现。
+        // 当配置中心未提供该 key 时，仍由 defaultReal 决定是否执行真实逻辑。
+        boolean isMockEnabled = environment.getProperty(configKey, Boolean.class, !dynamicMock.defaultReal());
 
         // 走真实逻辑
-        if (isRealEnable) {
+        if (!isMockEnabled) {
             return joinPoint.proceed();
         }
 
