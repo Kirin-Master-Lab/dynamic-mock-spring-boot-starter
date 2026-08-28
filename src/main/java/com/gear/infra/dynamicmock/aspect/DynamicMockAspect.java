@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
@@ -51,6 +52,12 @@ public class DynamicMockAspect {
 
         // 执行 Mock Bean 中的同名同参方法
         Method mockMethod = mockBean.getClass().getMethod(method.getName(), method.getParameterTypes());
-        return mockMethod.invoke(mockBean, joinPoint.getArgs());
+
+        // 不然mock抛出来的是 CustomException 会被包装成InvocationTargetException ,全局异常管理 GlobalExceptionHandler 无法当成 CustomException去处理了
+        try {
+            return mockMethod.invoke(mockBean, joinPoint.getArgs());
+        } catch (InvocationTargetException ex) {
+            throw ex.getTargetException();
+        }
     }
 }
