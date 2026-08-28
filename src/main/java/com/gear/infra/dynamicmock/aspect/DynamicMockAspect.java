@@ -53,7 +53,10 @@ public class DynamicMockAspect {
         // 执行 Mock Bean 中的同名同参方法
         Method mockMethod = mockBean.getClass().getMethod(method.getName(), method.getParameterTypes());
 
-        // 不然mock抛出来的是 CustomException 会被包装成InvocationTargetException ,全局异常管理 GlobalExceptionHandler 无法当成 CustomException去处理了
+        /*
+          Method.invoke() 有固定规则：被调用方法内部抛出的任何异常——包括运行时异常 CustomException——都会被反射框架包装成 InvocationTargetException 后再抛出
+          不然mock抛出来的是 CustomException 会被包装成InvocationTargetException ,全局异常管理 GlobalExceptionHandler 无法当成 CustomException去处理了
+         */
         try {
             return mockMethod.invoke(mockBean, joinPoint.getArgs());
         } catch (InvocationTargetException ex) {
